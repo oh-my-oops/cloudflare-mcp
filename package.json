@@ -1,0 +1,32 @@
+{
+  "name": "cloudflare-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Cloudflare domain management - DNS, SSL, and Zone operations",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "cloudflare-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "inspector": "npx @anthropic-ai/mcp-inspector node dist/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "cloudflare",
+    "dns",
+    "domain",
+    "ssl"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0"
+  }
+}
