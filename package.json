@@ -5,7 +5,8 @@
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "cloudflare-mcp": "./dist/index.js"
+    "cloudflare-mcp": "./dist/index.js",
+    "cloudflare-cli": "./dist/cli.js"
   },
   "scripts": {
     "build": "tsc",
@@ -23,7 +24,8 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0"
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "commander": "^14.0.3"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",

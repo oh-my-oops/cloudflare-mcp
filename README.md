@@ -1,6 +1,10 @@
-# Cloudflare MCP Server
+# Cloudflare MCP Server & CLI
 
-MCP server for managing Cloudflare domains - DNS records, SSL certificates, and Zone operations.
+MCP server and CLI for managing Cloudflare domains - DNS records, SSL certificates, and Zone operations.
+
+**Two interfaces available:**
+- **MCP Server** - For Claude Desktop, Claude Code, and other MCP-compatible clients
+- **CLI** - For OpenClaw, shell scripts, and direct terminal usage
 
 ## Features
 
@@ -130,6 +134,121 @@ purge_cache zone_id="xxx" purge_everything=true
 purge_cache zone_id="xxx" files=["https://example.com/style.css", "https://example.com/script.js"]
 ```
 
+---
+
+## CLI Usage
+
+The CLI provides the same functionality as the MCP server but can be used directly in terminal or by OpenClaw.
+
+### Install CLI globally
+
+```bash
+npm install -g .
+# or
+npm link
+```
+
+### Set API Token
+
+```bash
+export CLOUDFLARE_API_TOKEN="your-api-token-here"
+```
+
+### Commands
+
+```bash
+# Zones
+cloudflare-cli zones list
+cloudflare-cli zones list --name example.com
+cloudflare-cli zones get <zone-id>
+
+# DNS
+cloudflare-cli dns list <zone-id>
+cloudflare-cli dns list <zone-id> --type A
+cloudflare-cli dns create <zone-id> -t A -n www -c 192.168.1.1 --proxied
+cloudflare-cli dns create <zone-id> -t CNAME -n blog -c example.com --proxied
+cloudflare-cli dns create <zone-id> -t MX -n @ -c mail.example.com --priority 10
+cloudflare-cli dns update <zone-id> <record-id> -c 192.168.1.2
+cloudflare-cli dns delete <zone-id> <record-id>
+
+# SSL
+cloudflare-cli ssl settings <zone-id>
+cloudflare-cli ssl enable <zone-id>
+cloudflare-cli ssl disable <zone-id>
+cloudflare-cli ssl certificates <zone-id>
+cloudflare-cli ssl verification <zone-id>
+
+# Cache
+cloudflare-cli cache purge <zone-id> --all
+cloudflare-cli cache purge <zone-id> --files https://example.com/page1 https://example.com/page2
+
+# Analytics
+cloudflare-cli analytics dashboard <zone-id> --since -1d --until now
+cloudflare-cli analytics dashboard <zone-id> --since -7d --until now
+```
+
+All commands output JSON for easy parsing.
+
+---
+
+## OpenClaw Setup
+
+For OpenClaw bots that don't support MCP, use the CLI with the provided skill.
+
+### 1. Install CLI globally
+
+```bash
+cd /path/to/cloudflare-mcp
+npm install
+npm run build
+npm link  # Makes cloudflare-cli available globally
+```
+
+### 2. Copy skill to OpenClaw
+
+```bash
+# Copy to managed skills (available for all agents)
+cp -r skill ~/.openclaw/skills/cloudflare
+
+# Or copy to workspace skills (specific project)
+cp -r skill /path/to/your/workspace/skills/cloudflare
+```
+
+### 3. Configure OpenClaw
+
+Add to `~/.openclaw/openclaw.json`:
+
+```json
+{
+  "skills": {
+    "entries": {
+      "cloudflare": {
+        "enabled": true,
+        "env": {
+          "CLOUDFLARE_API_TOKEN": "your-api-token-here"
+        }
+      }
+    }
+  }
+}
+```
+
+### 4. Verify installation
+
+```bash
+# Check if CLI is available
+which cloudflare-cli
+cloudflare-cli --version
+
+# Test with your token
+export CLOUDFLARE_API_TOKEN="your-token"
+cloudflare-cli zones list
+```
+
+Now the OpenClaw bot can use `/cloudflare` or invoke `cloudflare-cli` commands directly.
+
+---
+
 ## Development
 
 ```bash
@@ -141,6 +260,9 @@ npm run dev
 
 # Test with MCP Inspector
 npm run inspector
+
+# Test CLI
+node dist/cli.js --help
 ```
 
 ## License
