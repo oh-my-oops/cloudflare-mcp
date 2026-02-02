@@ -1,72 +1,54 @@
 # Cloudflare MCP Server
 
-MCP server để quản lý domain Cloudflare - DNS records, SSL certificates, và Zone operations.
+MCP server for managing Cloudflare domains - DNS records, SSL certificates, and Zone operations.
 
-## Tính năng
+## Features
 
 ### Zone/Domain Management
-- `list_zones` - Liệt kê tất cả domains trong tài khoản
-- `get_zone` - Xem chi tiết một zone
+- `list_zones` - List all domains in your account
+- `get_zone` - Get details of a specific zone
 
 ### DNS Records
-- `list_dns_records` - Liệt kê DNS records
-- `get_dns_record` - Xem chi tiết một record
-- `create_dns_record` - Tạo DNS record mới (A, AAAA, CNAME, MX, TXT, NS, SRV, CAA, PTR)
-- `update_dns_record` - Cập nhật DNS record
-- `delete_dns_record` - Xóa DNS record
+- `list_dns_records` - List DNS records for a zone
+- `get_dns_record` - Get details of a specific record
+- `create_dns_record` - Create new DNS record (A, AAAA, CNAME, MX, TXT, NS, SRV, CAA, PTR)
+- `update_dns_record` - Update existing DNS record
+- `delete_dns_record` - Delete a DNS record
 
 ### SSL/TLS
-- `get_ssl_settings` - Xem cài đặt SSL
-- `update_ssl_settings` - Thay đổi SSL mode (off, flexible, full, strict)
-- `list_ssl_certificates` - Liệt kê SSL certificates
-- `get_ssl_verification` - Kiểm tra trạng thái SSL verification
+- `get_ssl_universal_settings` - Get Universal SSL settings (enabled status, certificate authority)
+- `update_ssl_universal_settings` - Enable or disable Universal SSL
+- `list_ssl_certificates` - List SSL certificate packs
+- `get_ssl_verification` - Check SSL verification status
 
 ### Analytics & Cache
-- `get_zone_analytics` - Xem analytics data
-- `purge_cache` - Xóa cache (all, by URL, by tag)
+- `get_zone_analytics` - Get analytics data for a zone
+- `purge_cache` - Purge cached content (all, by URL, or by tag)
 
-## Cài đặt
+## Installation
 
 ```bash
 npm install
 npm run build
 ```
 
-## Cấu hình
+## Configuration
 
-### 1. Lấy API Token từ Cloudflare
+### 1. Get API Token from Cloudflare
 
-1. Đăng nhập [Cloudflare Dashboard](https://dash.cloudflare.com)
-2. Vào **My Profile** → **API Tokens**
+1. Login to [Cloudflare Dashboard](https://dash.cloudflare.com)
+2. Go to **My Profile** → **API Tokens**
 3. Click **Create Token**
-4. Chọn template **Edit zone DNS** hoặc tạo custom token với permissions:
-   - Zone: Read
-   - DNS: Edit
-   - SSL and Certificates: Read/Edit
-   - Analytics: Read
-   - Cache Purge: Purge
+4. Create a custom token with the following permissions:
+   - Zone → Zone: Read
+   - Zone → DNS: Edit
+   - Zone → SSL and Certificates: Edit
+   - Zone → Analytics: Read
+   - Zone → Cache Purge: Purge
 
-### 2. Thêm vào Claude Desktop
+### 2. Add to Claude Desktop
 
-Thêm vào file `~/Library/Application Support/Claude/claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "cloudflare": {
-      "command": "node",
-      "args": ["/path/to/cloudflare-mcp/dist/index.js"],
-      "env": {
-        "CLOUDFLARE_API_TOKEN": "your-api-token-here"
-      }
-    }
-  }
-}
-```
-
-### 3. Thêm vào Claude Code
-
-Thêm vào file `~/.claude/settings.json`:
+Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
 
 ```json
 {
@@ -82,35 +64,82 @@ Thêm vào file `~/.claude/settings.json`:
 }
 ```
 
-## Sử dụng
+### 3. Add to Claude Code
 
-### Liệt kê domains
+Add to `~/.claude/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "cloudflare": {
+      "command": "node",
+      "args": ["/path/to/cloudflare-mcp/dist/index.js"],
+      "env": {
+        "CLOUDFLARE_API_TOKEN": "your-api-token-here"
+      }
+    }
+  }
+}
+```
+
+## Usage Examples
+
+### List all domains
 ```
 list_zones
 ```
 
-### Tạo A record
+### Create an A record
 ```
 create_dns_record zone_id="xxx" type="A" name="www" content="1.2.3.4" proxied=true
 ```
 
-### Tạo CNAME record
+### Create a CNAME record
 ```
 create_dns_record zone_id="xxx" type="CNAME" name="blog" content="example.com" proxied=true
 ```
 
-### Xóa cache
+### Create an MX record
+```
+create_dns_record zone_id="xxx" type="MX" name="@" content="mail.example.com" priority=10
+```
+
+### Update a DNS record
+```
+update_dns_record zone_id="xxx" record_id="yyy" content="5.6.7.8"
+```
+
+### Delete a DNS record
+```
+delete_dns_record zone_id="xxx" record_id="yyy"
+```
+
+### Check SSL status
+```
+get_ssl_universal_settings zone_id="xxx"
+list_ssl_certificates zone_id="xxx"
+```
+
+### Purge all cache
 ```
 purge_cache zone_id="xxx" purge_everything=true
+```
+
+### Purge specific URLs
+```
+purge_cache zone_id="xxx" files=["https://example.com/style.css", "https://example.com/script.js"]
 ```
 
 ## Development
 
 ```bash
+# Build
+npm run build
+
 # Watch mode
 npm run dev
 
-# Test với MCP Inspector
+# Test with MCP Inspector
 npm run inspector
 ```
 
