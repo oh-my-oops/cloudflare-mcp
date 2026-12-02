@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/icon.png" width="128" alt="cloudflare-mcp"></p>
+
 # Cloudflare MCP Server & CLI
 
 MCP server and CLI for managing Cloudflare domains - DNS records, SSL certificates, and Zone operations.
